@@ -60,6 +60,7 @@ test('прощает мелочи: тире, маркеры, перепутан�
   assert.equal(c('das Haus — дом').translations[0], 'дом');
   assert.equal(c('das Haus\tдом').word, 'Haus');
   assert.equal(c('- der Hund = собака').term, 'der Hund');
+  assert.deepEqual(c('• die Quittung: чек, квитанция').translations, ['чек', 'квитанция']);
   assert.equal(c('12. der Hund = собака').term, 'der Hund');
   assert.equal(c('яблоко = der Apfel (die Äpfel)').term, 'der Apfel');
   assert.equal(c('E-Mail = письмо').word, 'E-Mail');
@@ -132,4 +133,16 @@ test('проверка форм', () => {
   assert.equal(checkForm('auf Dat', w).ok, false);
   assert.equal(checkForm('über Akk', form('sich freuen + auf Akk / über Akk = радоваться')).ok, true);
   assert.match(checkForm('besten', form('gut (besser, am besten) = хороший', 1)).note, /am besten/);
+});
+
+test('общие группы разбираются без замечаний', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const dir = new URL('../words/', import.meta.url), names = JSON.parse(readFileSync(new URL('index.json', dir), 'utf8'));
+  assert.deepEqual(readdirSync(dir).filter(f => f.endsWith('.txt')).sort(), names.map(n => n + '.txt').sort());
+  for (const n of names) {
+    const r = parse(readFileSync(new URL(n + '.txt', dir), 'utf8'));
+    assert.deepEqual(r.issues, [], n);
+    assert.equal(r.sets.length, 1, n);
+    assert.ok(r.sets[0].title && r.sets[0].cards.length, n);
+  }
 });

@@ -49,6 +49,7 @@ const inDays = n => (n === 1 ? 'завтра' : n === 2 ? 'послезавтр�
 
 function home() {
   document.title = 'Deutsch lernen';
+  takeShared();
   const sets = S.allSets(), cards = sets.flatMap(s => s.cards), due = cards.filter(S.isDue);
   const soon = S.nextDue(cards);
 
@@ -516,6 +517,30 @@ function settings() {
     h('p', { class: 'words-tip' }, 'Слова и прогресс хранятся только на этом телефоне. Если удалить приложение, они удалятся вместе с ним, поэтому иногда сохраняй копию.'));
 }
 
+// ---------- общие группы ----------
+
+// words/index.json перечисляет файлы папки words, от старых к новым
+let shared = null;
+async function sync() {
+  try {
+    const get = async f => { const r = await fetch('words/' + f); if (!r.ok) throw new Error(f); return r; };
+    const names = await (await get('index.json')).json();
+    const list = await Promise.all(names.map(async n => {
+      try { return { id: 'shared-' + n, code: (await (await get(n + '.txt')).text()).trim() }; } catch { return null; }
+    }));
+    shared = list.filter(s => s && parse(s.code).sets.length);
+  } catch { return; } // нет сети: попробуем в следующий раз
+  if (/^(#\/?)?$/.test(location.hash) && !document.querySelector('dialog[open]')) takeShared(render);
+}
+// Применяем только на главной, чтобы слова не менялись посреди занятия или правки
+function takeShared(redraw) {
+  if (!shared) return;
+  const { added, changed } = S.applyShared(shared);
+  shared = null;
+  if (changed) redraw?.();
+  if (added.length) toast(added.length === 1 ? `Новая группа: ${S.getSet(added[0]).title}` : `Новых групп: ${added.length}`);
+}
+
 // ---------- запуск ----------
 
 history.scrollRestoration = 'manual';
@@ -544,6 +569,8 @@ fitScreen();
 S.onSaveFail(() => toast('Не удалось сохранить: в телефоне закончилось место для сайтов'));
 window.setTheme(S.db.settings.theme);
 render();
+sync();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
 
 navigator.storage?.persist?.().catch(() => {});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

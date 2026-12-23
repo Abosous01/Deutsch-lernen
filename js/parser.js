@@ -78,7 +78,7 @@ export function parseLine(line) {
   i = rest.indexOf('=');
   if (i >= 0) { left = rest.slice(0, i); right = rest.slice(i + 1); }
   else {
-    const m = rest.match(/^(.+?)(?:\s+[-–—]\s+|\t+)(.+)$/);
+    const m = rest.match(/^(.+?)(?:\s+[-–—]\s+|\t+|\s*:\s+)(.+)$/);
     if (!m) return { error: 'Нет знака «=» между словом и переводом' };
     left = m[1]; right = m[2];
   }

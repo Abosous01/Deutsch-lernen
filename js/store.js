@@ -26,7 +26,7 @@ const obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 const defaults = () => ({
-  sets: [], progress: {}, best: {}, log: {}, drafts: {},
+  sets: [], progress: {}, best: {}, log: {}, drafts: {}, removed: [],
   settings: { theme: 'auto', dir: 'de', autoSpeak: false, installHint: true },
 });
 
@@ -35,7 +35,8 @@ function adopt(raw) {
   return {
     ...base,
     sets: raw.sets.filter(s => obj(s) && typeof s.id === 'string' && typeof s.code === 'string')
-      .map(s => ({ id: s.id, code: s.code, created: Number(s.created) || Date.now() })),
+      .map(s => ({ id: s.id, code: s.code, created: Number(s.created) || Date.now(), ...(typeof s.base === 'string' && { base: s.base }) })),
+    removed: Array.isArray(raw.removed) ? raw.removed : [],
     ...Object.fromEntries(['progress', 'best', 'log', 'drafts'].map(k => [k, obj(raw[k]) ? raw[k] : {}])),
     settings: { ...base.settings, ...(obj(raw.settings) ? raw.settings : {}) },
   };
@@ -108,7 +109,25 @@ export function saveSets(parsed, id = null) {
   save();
   return ids;
 }
+// Общие группы из папки words: base хранит последнюю общую версию.
+// Своя правка и удаление на этом телефоне важнее: такую группу больше не трогаем.
+export function applyShared(list) {
+  const added = [];
+  let changed = false;
+  for (const { id, code } of list) {
+    const old = rawSet(id);
+    if (old) {
+      if (old.code === old.base && old.code !== code) { old.code = old.base = code; changed = true; }
+    } else if (!db.removed.includes(id)) {
+      db.sets.unshift({ id, code, base: code, created: Date.now() });
+      added.push(id);
+    }
+  }
+  if (changed || added.length) save();
+  return { added, changed: changed || added.length > 0 };
+}
 export function removeSet(id) {
+  if (rawSet(id)?.base !== undefined) db.removed.push(id);
   db.sets = db.sets.filter(s => s.id !== id);
   for (const k of ['progress', 'best', 'drafts']) delete db[k][id];
   cache.delete(id);

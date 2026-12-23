@@ -114,3 +114,21 @@ test('резервная копия', () => {
   assert.throws(() => S.readBackup('{"a":1}'));
   assert.throws(() => S.readBackup('нет'));
 });
+
+test('общие группы: приходят, обновляются, правка и удаление сохраняются', () => {
+  const a = { id: 'shared-a', code: '# A1\nder Hund = собака' };
+  assert.deepEqual(S.applyShared([a]).added, ['shared-a']);
+  S.record(S.getSet('shared-a').cards[0], true);
+  assert.equal(S.applyShared([a]).changed, false);
+  a.code += '\ndie Katze = кошка';
+  assert.equal(S.applyShared([a]).changed, true);
+  assert.equal(S.getSet('shared-a').cards.length, 2);
+  assert.equal(S.isNew(S.getSet('shared-a').cards[0]), false, 'прогресс остался');
+  S.applyBackup(S.readBackup(S.exportData()));
+  S.saveSets(parse('# Моё\nder Hund = пёс'), 'shared-a');
+  assert.equal(S.applyShared([{ ...a, code: a.code + '\ndas Ei = яйцо' }]).changed, false);
+  assert.equal(S.getSet('shared-a').title, 'Моё');
+  S.removeSet('shared-a');
+  S.applyBackup(S.readBackup(S.exportData()));
+  assert.equal(S.applyShared([a]).changed, false, 'удалённая не возвращается');
+});
