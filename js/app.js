@@ -1,5 +1,6 @@
 // Экраны и переходы между ними
 import * as S from './store.js';
+import { BUILTIN } from './builtin.js';
 import { parse } from './parser.js';
 import { MODES, usable, blocked, study } from './study.js';
 import {
@@ -69,14 +70,31 @@ function home() {
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Настройки', onclick: () => go('#/settings') }, icon('tune'))),
     installHint(), note,
     h('section', { class: 'hero' }, fan(due.length ? due : cards), h('div', { class: 'hero-text' }, h('h2', {}, title), text && h('p', {}, text), action)),
-    sets.length > 0 && h('section', { class: 'groups' }, h('h2', {}, 'Мои группы'), h('ul', {}, sets.map(s => {
+    groups(sets),
+    h('div', { class: 'dock' }, h('button', { class: 'btn float', type: 'button', onclick: () => go('#/new') }, icon('plus'), 'Добавить слова')));
+}
+
+// Разделы главной. Пустой раздел не показываем
+const SECTIONS = [['basic', 'Встроенные'], ['shared', 'Наши слова'], ['own', 'Мои']];
+const openSection = kind => { S.db.settings.section = kind; S.save(); };
+function groups(sets) {
+  const have = SECTIONS.filter(([k]) => sets.some(s => s.kind === k));
+  if (!have.length) return null;
+  const list = h('ul');
+  const draw = kind => list.replaceChildren(...sets.filter(s => s.kind === kind)
+    .sort((a, b) => a.sample - b.sample) // пример после готовых тем
+    .map(s => {
       const st = S.stats(s.cards);
       return h('li', {}, h('button', { class: 'group', type: 'button', onclick: () => go('#/set/' + s.id) },
         h('span', { class: 'group-title' }, s.title),
         h('span', { class: 'group-meta' }, words(st.total), st.due > 0 && h('span', { class: 'due' }, `повторить ${st.due}`)),
         meter(st)));
-    }))),
-    h('div', { class: 'dock' }, h('button', { class: 'btn float', type: 'button', onclick: () => go('#/new') }, icon('plus'), 'Добавить слова')));
+    }));
+  const now = (have.find(([k]) => k === S.db.settings.section) || have[0])[0];
+  draw(now);
+  return h('section', { class: 'groups' },
+    have.length > 1 ? [h('h2', { class: 'sr' }, 'Группы слов'), segmented('Раздел', have, now, k => { openSection(k); draw(k); })] : h('h2', {}, have[0][1]),
+    list);
 }
 
 function installHint() {
@@ -399,7 +417,7 @@ function editor(id = null) {
   function store() {
     const ids = S.saveSets(result, id);
     delete drafts[slot];
-    S.save();
+    openSection(S.getSet(ids[0]).kind); // «назад» ведёт туда, где лежит сохранённая группа
     leave = null;
     if (id) { back('#/set/' + id); if (ids.length > 1) toast(`Добавлено групп: ${ids.length - 1}`); }
     else if (ids.length === 1) go('#/set/' + ids[0], { replace: true });
@@ -490,7 +508,7 @@ function settings() {
     sheet({
       title: 'Загрузить копию?',
       body: h('p', {}, `В копии ${n} ${plural(n, 'группа', 'группы', 'групп')}. Слова и прогресс, которые сейчас в приложении, заменятся ими.`),
-      actions: [{ label: 'Заменить', kind: 'danger', run: () => { if (S.applyBackup(d)) { choice.clear(); window.setTheme(S.db.settings.theme); render(); toast('Копия загружена'); } } }, { label: 'Отмена' }],
+      actions: [{ label: 'Заменить', kind: 'danger', run: () => { if (S.applyBackup(d)) { S.applyShared(BUILTIN, { last: true }); choice.clear(); window.setTheme(S.db.settings.theme); render(); toast('Копия загружена'); } } }, { label: 'Отмена' }],
     });
   }
   async function backup() {
@@ -521,7 +539,7 @@ function settings() {
 // ---------- обновления ----------
 
 // При каждом изменении приложения увеличить здесь, в version.json и в sw.js
-const VERSION = 2;
+const VERSION = 3;
 let news = null; // { list, added, changed, app } или null, если всё свежее
 let checking = null;
 
@@ -555,6 +573,7 @@ function updateNote() {
   if (news.first && news.added.length) {
     const { added, list, app } = news;
     S.applyShared(list);
+    openSection('shared');
     news = app ? { list, added: [], changed: [], app } : null;
     toast(added.length === 1 ? `Новая группа: ${S.getSet(added[0].id).title}` : `Новых групп: ${added.length}`);
     if (!news) return null;
@@ -564,7 +583,7 @@ function updateNote() {
 }
 async function update() {
   const { list, app } = news;
-  S.applyShared(list);
+  if (S.applyShared(list).added.length) openSection('shared');
   news = app ? { list, added: [], changed: [], app } : null;
   if (!app) { render(); return toast('Слова обновлены'); }
   try {
@@ -620,6 +639,7 @@ vv?.addEventListener('scroll', fitScreen);
 fitScreen();
 
 S.onSaveFail(() => toast('Не удалось сохранить: в телефоне закончилось место для сайтов'));
+S.applyShared(BUILTIN, { last: true });
 window.setTheme(S.db.settings.theme);
 render();
 if (sessionStorage.getItem('updated')) { sessionStorage.removeItem('updated'); toast('Приложение обновлено'); }

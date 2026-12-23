@@ -133,6 +133,37 @@ test('общие группы: приходят, обновляются, пра�
   assert.equal(S.applyShared([a]).changed, false, 'удалённая не возвращается');
 });
 
+test('встроенные темы: появляются по порядку, удаление и правка сохраняются', () => {
+  const list = [{ id: 'basic-a', code: '# A\nder Hut = шляпа' }, { id: 'basic-b', code: '# B\ndas Hemd = рубашка' }];
+  assert.deepEqual(S.applyShared(list, { last: true }).added, ['basic-a', 'basic-b']);
+  assert.deepEqual(S.allSets().slice(-2).map(s => [s.title, s.kind]), [['A', 'basic'], ['B', 'basic']]);
+  S.removeSet('basic-a');
+  S.saveSets(parse('# B2\ndas Hemd = рубашка'), 'basic-b');
+  assert.equal(S.applyShared(list, { last: true }).changed, false);
+  assert.equal(S.getSet('basic-a'), null);
+  assert.equal(S.getSet('basic-b').title, 'B2');
+  S.removeSet('basic-b');
+});
+
+test('раздел группы и первый запуск общих слов', () => {
+  const own = add('# Своя\nder Hut = шляпа');
+  assert.equal(own.kind, 'own');
+  assert.equal(S.kindOf({ id: 'x', code: S.SAMPLE }), 'basic');
+  assert.equal(S.kindOf({ id: 'shared-day-01', code: '# x' }), 'shared');
+  const { sets, removed } = S.db;
+  S.db.sets = [{ id: 'basic-day', code: '# x', base: '# x' }]; S.db.removed = ['basic-home'];
+  assert.equal(S.sharedNews([]).first, true, 'встроенные темы не мешают первому запуску');
+  S.db.removed = ['shared-day-01'];
+  assert.equal(S.sharedNews([]).first, false);
+  Object.assign(S.db, { sets, removed });
+});
+
+test('все файлы приложения сохраняются для работы без интернета', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const root = new URL('../', import.meta.url), sw = readFileSync(new URL('sw.js', root), 'utf8');
+  for (const dir of ['js', 'css']) for (const f of readdirSync(new URL(dir + '/', root))) assert.ok(sw.includes(`'${dir}/${f}'`), `${dir}/${f} нет в sw.js`);
+});
+
 test('номер версии одинаковый во всех файлах', async () => {
   const { readFileSync } = await import('node:fs');
   const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');

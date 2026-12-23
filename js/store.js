@@ -66,12 +66,15 @@ if (fresh) save(); // чтобы группа с примером не полу�
 
 // ---------- группы ----------
 
+// Откуда группа: встроенная тема, общая (папка words) или добавленная на этом телефоне
+export const kindOf = s => (s.id.startsWith('basic-') || s.code === SAMPLE ? 'basic' : s.id.startsWith('shared-') ? 'shared' : 'own');
+
 const cache = new Map();
 export function view(set) {
   const hit = cache.get(set.id);
   if (hit && hit.code === set.code) return hit.v;
   const p = parse(set.code).sets[0] || { title: '', topics: [], cards: [] };
-  const v = { id: set.id, title: p.title || 'Без названия', topics: p.topics, cards: p.cards.map(c => ({ ...c, setId: set.id })) };
+  const v = { id: set.id, kind: kindOf(set), sample: set.code === SAMPLE, title: p.title || 'Без названия', topics: p.topics, cards: p.cards.map(c => ({ ...c, setId: set.id })) };
   cache.set(set.id, { code: set.code, v });
   return v;
 }
@@ -109,17 +112,18 @@ export function saveSets(parsed, id = null) {
   save();
   return ids;
 }
-// Общие группы из папки words: base хранит последнюю общую версию.
+// Общие группы из папки words и встроенные темы: base хранит последнюю присланную версию.
 // Своя правка и удаление на этом телефоне важнее: такую группу больше не трогаем.
 // Что изменится, если применить общие группы
 export function sharedNews(list) {
   return {
-    first: !db.removed.length && !db.sets.some(s => s.base !== undefined),
+    first: ![...db.removed, ...db.sets.map(s => s.id)].some(id => id.startsWith('shared-')),
     added: list.filter(({ id }) => !rawSet(id) && !db.removed.includes(id)),
     changed: list.filter(({ id, code }) => { const old = rawSet(id); return old && old.code === old.base && old.code !== code; }),
   };
 }
-export function applyShared(list) {
+// last: в конец списка и по порядку (встроенные темы), иначе новые группы встают первыми
+export function applyShared(list, { last = false } = {}) {
   const added = [];
   let changed = false;
   for (const { id, code } of list) {
@@ -127,7 +131,7 @@ export function applyShared(list) {
     if (old) {
       if (old.code === old.base && old.code !== code) { old.code = old.base = code; changed = true; }
     } else if (!db.removed.includes(id)) {
-      db.sets.unshift({ id, code, base: code, created: Date.now() });
+      db.sets[last ? 'push' : 'unshift']({ id, code, base: code, created: Date.now() });
       added.push(id);
     }
   }

@@ -146,3 +146,23 @@ test('общие группы разбираются без замечаний',
     assert.ok(r.sets[0].title && r.sets[0].cards.length, n);
   }
 });
+
+test('встроенные темы: без замечаний, повторов и пропущенных форм', async () => {
+  const { BUILTIN } = await import('../js/builtin.js');
+  const seen = new Set();
+  for (const { id, code } of BUILTIN) {
+    const r = parse(code);
+    assert.match(id, /^basic-[a-z]+$/);
+    assert.deepEqual(r.issues, [], id);
+    assert.equal(r.sets.length, 1, id);
+    assert.ok(r.sets[0].title && r.sets[0].topics.length, id);
+    assert.equal(r.sets[0].cards.length, 20, id);
+    for (const line of code.split('\n')) if (/^(der|die|das) /.test(line)) assert.match(line, /^[^=]+\((die .+|sg|pl)\) = /, line);
+    for (const c of r.sets[0].cards) {
+      assert.ok(!seen.has(c.term), 'повтор: ' + c.term); seen.add(c.term);
+      assert.ok(c.example, 'нет примера: ' + c.term);
+      if (c.type === 'verb') assert.equal(c.forms.filter(f => !f.prep).length, 3, c.term);
+      if (c.type === 'adj') assert.equal(c.forms.length, 2, c.term);
+    }
+  }
+});
