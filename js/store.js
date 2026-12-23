@@ -111,6 +111,14 @@ export function saveSets(parsed, id = null) {
 }
 // Общие группы из папки words: base хранит последнюю общую версию.
 // Своя правка и удаление на этом телефоне важнее: такую группу больше не трогаем.
+// Что изменится, если применить общие группы
+export function sharedNews(list) {
+  return {
+    first: !db.removed.length && !db.sets.some(s => s.base !== undefined),
+    added: list.filter(({ id }) => !rawSet(id) && !db.removed.includes(id)),
+    changed: list.filter(({ id, code }) => { const old = rawSet(id); return old && old.code === old.base && old.code !== code; }),
+  };
+}
 export function applyShared(list) {
   const added = [];
   let changed = false;

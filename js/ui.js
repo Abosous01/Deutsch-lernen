@@ -33,6 +33,7 @@ const PATHS = {
   copy: '<rect x="8.5" y="8.5" width="11" height="11.5" rx="2.5"/><path d="M5 15.5V6.5a2 2 0 012-2h8.5"/>',
   paste: '<rect x="5.5" y="5" width="13" height="15.5" rx="2.5"/><path d="M9.5 5V3.5h5V5M9 11h6M9 15h4"/>',
   help: '<circle cx="12" cy="12" r="8.7"/><path d="M9.6 9.7a2.5 2.5 0 113.6 2.2c-.8.4-1.2.9-1.2 1.8"/><path d="M12 16.6v.1"/>',
+  refresh: '<path d="M19 12a7 7 0 11-2.1-5"/><path d="M19.5 3.5v4.3h-4.3"/>',
   down: '<path d="M12 4v10.5M7.8 10.6L12 14.8l4.2-4.2M5 19.5h14"/>',
   up: '<path d="M12 15V4.5M7.8 8.7L12 4.5l4.2 4.2M5 19.5h14"/>',
 };

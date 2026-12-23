@@ -49,7 +49,7 @@ const inDays = n => (n === 1 ? 'завтра' : n === 2 ? 'послезавтр�
 
 function home() {
   document.title = 'Deutsch lernen';
-  takeShared();
+  const note = updateNote();
   const sets = S.allSets(), cards = sets.flatMap(s => s.cards), due = cards.filter(S.isDue);
   const soon = S.nextDue(cards);
 
@@ -67,7 +67,7 @@ function home() {
     h('header', { class: 'top' }, h1('Deutsch lernen'),
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Статистика', onclick: () => go('#/stats') }, icon('chart')),
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Настройки', onclick: () => go('#/settings') }, icon('tune'))),
-    installHint(),
+    installHint(), note,
     h('section', { class: 'hero' }, fan(due.length ? due : cards), h('div', { class: 'hero-text' }, h('h2', {}, title), text && h('p', {}, text), action)),
     sets.length > 0 && h('section', { class: 'groups' }, h('h2', {}, 'Мои группы'), h('ul', {}, sets.map(s => {
       const st = S.stats(s.cards);
@@ -514,31 +514,84 @@ function settings() {
       row('help', 'Как писать слова', 'Все знаки с примерами', () => go('#/help')),
       row('down', 'Сохранить копию', 'Файл со всеми группами и прогрессом', backup),
       row('up', 'Загрузить копию', 'Например, на новом телефоне', () => file.click()), file),
+    h('section', { class: 'set' }, h('h2', {}, 'Обновления'), row('refresh', 'Проверить обновления', `Новые слова и приложение, сейчас версия ${VERSION}`, checkNow)),
     h('p', { class: 'words-tip' }, 'Слова и прогресс хранятся только на этом телефоне. Если удалить приложение, они удалятся вместе с ним, поэтому иногда сохраняй копию.'));
 }
 
-// ---------- общие группы ----------
+// ---------- обновления ----------
+
+// При каждом изменении приложения увеличить здесь, в version.json и в sw.js
+const VERSION = 2;
+let news = null; // { list, added, changed, app } или null, если всё свежее
+let checking = null;
 
 // words/index.json перечисляет файлы папки words, от старых к новым
-let shared = null;
-async function sync() {
-  try {
-    const get = async f => { const r = await fetch('words/' + f); if (!r.ok) throw new Error(f); return r; };
-    const names = await (await get('index.json')).json();
-    const list = await Promise.all(names.map(async n => {
-      try { return { id: 'shared-' + n, code: (await (await get(n + '.txt')).text()).trim() }; } catch { return null; }
-    }));
-    shared = list.filter(s => s && parse(s.code).sets.length);
-  } catch { return; } // нет сети: попробуем в следующий раз
-  if (/^(#\/?)?$/.test(location.hash) && !document.querySelector('dialog[open]')) takeShared(render);
+async function look() {
+  const get = async f => { const r = await fetch(f, { cache: 'no-store' }); if (!r.ok) throw new Error(f); return r; };
+  const [names, remote] = await Promise.all(['words/index.json', 'version.json'].map(async f => (await get(f)).json()));
+  const list = (await Promise.all(names.map(async n => ({ id: 'shared-' + n, code: (await (await get('words/' + n + '.txt')).text()).trim() }))))
+    .filter(s => parse(s.code).sets.length);
+  const { first, added, changed } = S.sharedNews(list);
+  const app = remote.version > VERSION ? String(remote.news || '') || 'исправления' : null;
+  const before = JSON.stringify(news);
+  news = added.length || changed.length || app ? { list, added, changed, app, first } : null;
+  // перерисовываем только главную, чтобы не прерывать занятие или правку
+  if (JSON.stringify(news) !== before && atHome()) render();
 }
-// Применяем только на главной, чтобы слова не менялись посреди занятия или правки
-function takeShared(redraw) {
-  if (!shared) return;
-  const { added, changed } = S.applyShared(shared);
-  shared = null;
-  if (changed) redraw?.();
-  if (added.length) toast(added.length === 1 ? `Новая группа: ${S.getSet(added[0]).title}` : `Новых групп: ${added.length}`);
+// true: проверили, false: нет связи
+const check = () => (checking ??= look().then(() => true, () => false).finally(() => { checking = null; }));
+const atHome = () => /^(#\/?)?$/.test(location.hash) && !document.querySelector('dialog[open]');
+
+function newsLines({ added, changed, app }) {
+  const names = sets => sets.map(s => { const p = parse(s.code).sets[0]; return `${p.title} (${words(p.cards.length)})`; }).join(', ');
+  return h('div', { class: 'news-lines' },
+    added.length > 0 && h('p', {}, 'Новые слова: ' + names(added)),
+    changed.length > 0 && h('p', {}, 'Исправлены слова: ' + names(changed)),
+    app && h('p', {}, 'Новая версия: ' + app));
+}
+function updateNote() {
+  if (!news) return null;
+  // самый первый запуск: общие слова появляются сразу, без кнопки
+  if (news.first && news.added.length) {
+    const { added, list, app } = news;
+    S.applyShared(list);
+    news = app ? { list, added: [], changed: [], app } : null;
+    toast(added.length === 1 ? `Новая группа: ${S.getSet(added[0].id).title}` : `Новых групп: ${added.length}`);
+    if (!news) return null;
+  }
+  return h('aside', { class: 'update', 'aria-label': 'Обновление' }, h('h2', {}, 'Есть обновление'), newsLines(news),
+    h('button', { class: 'btn primary', type: 'button', onclick: e => { e.currentTarget.disabled = true; e.currentTarget.textContent = 'Обновляю…'; update(); } }, icon('refresh'), 'Обновить'));
+}
+async function update() {
+  const { list, app } = news;
+  S.applyShared(list);
+  news = app ? { list, added: [], changed: [], app } : null;
+  if (!app) { render(); return toast('Слова обновлены'); }
+  try {
+    await freshWorker();
+    sessionStorage.setItem('updated', '1');
+    location.reload();
+  } catch { render(); toast('Не получилось. Проверь интернет и попробуй ещё раз'); }
+}
+// Новый sw.js сам скачивает все файлы; ждём, пока он закончит, и только потом перезагружаем
+async function freshWorker() {
+  const reg = await navigator.serviceWorker?.getRegistration();
+  if (!reg) return;
+  await reg.update();
+  const w = reg.installing || reg.waiting;
+  if (!w) return;
+  await new Promise((ok, no) => {
+    const see = () => { if (w.state === 'activated') ok(); else if (w.state === 'redundant') no(new Error('sw')); };
+    w.addEventListener('statechange', see);
+    setTimeout(no, 20000, new Error('timeout'));
+    see();
+  });
+}
+async function checkNow() {
+  toast('Проверяю…');
+  if (!await check()) return toast('Нет связи. Попробуй, когда будет интернет');
+  if (!news) return toast('Всё уже обновлено');
+  sheet({ title: 'Есть обновление', body: newsLines(news), actions: [{ label: 'Обновить', kind: 'primary', run: update }, { label: 'Позже' }] });
 }
 
 // ---------- запуск ----------
@@ -569,8 +622,10 @@ fitScreen();
 S.onSaveFail(() => toast('Не удалось сохранить: в телефоне закончилось место для сайтов'));
 window.setTheme(S.db.settings.theme);
 render();
-sync();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+if (sessionStorage.getItem('updated')) { sessionStorage.removeItem('updated'); toast('Приложение обновлено'); }
+check();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+setInterval(() => { if (!document.hidden) check(); }, 10 * 60 * 1000);
 
 navigator.storage?.persist?.().catch(() => {});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

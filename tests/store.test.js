@@ -132,3 +132,12 @@ test('общие группы: приходят, обновляются, пра�
   S.applyBackup(S.readBackup(S.exportData()));
   assert.equal(S.applyShared([a]).changed, false, 'удалённая не возвращается');
 });
+
+test('номер версии одинаковый во всех файлах', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const { version, news } = JSON.parse(read('version.json'));
+  assert.ok(news);
+  assert.equal(Number(read('js/app.js').match(/const VERSION = (\d+)/)[1]), version);
+  assert.equal(Number(read('sw.js').match(/'deutsch-lernen-(\d+)'/)[1]), version);
+});
