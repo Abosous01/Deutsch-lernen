@@ -231,7 +231,9 @@ html.kb .screen { padding-bottom: 8px; }
 @keyframes from-left { from { transform: translateX(-110%) rotate(-14deg); } }
 @keyframes from-right { from { transform: translateX(110%) rotate(14deg); } }
 .spin { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .42s cubic-bezier(.3, .7, .25, 1); }
-.spin > .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.spin > .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: visibility 0s .083s; }
+/* айфон иногда показывает текст обратной стороны насквозь, поэтому на середине поворота прячем её совсем */
+.card:not(.flipped) .is-back, .flipped .spin > .face:not(.is-back) { visibility: hidden; }
 .spin > .is-back { transform: rotateY(180deg); pointer-events: none; }
 .flipped .spin { transform: rotateY(180deg); }
 .flipped .spin > .face { pointer-events: none; }

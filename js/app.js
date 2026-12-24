@@ -540,7 +540,7 @@ function settings() {
 // ---------- обновления ----------
 
 // При каждом изменении приложения увеличить здесь, в version.json и в sw.js
-const VERSION = 6;
+const VERSION = 7;
 let news = null; // { list, added, changed, app } или null, если всё свежее
 let checking = null;
 
