@@ -1,0 +1,36 @@
+# Лекцион 3
+@ Мебель и дом
+die Wohnung (die Wohnungen) = квартира ; Die Wohnung ist klein. // Квартира маленькая.
+der Schrank (die Schränke) = шкаф ; Der Schrank ist teuer. // Шкаф дорогой.
+das Regal (die Regale) = полка ; Das Regal ist praktisch. // Полка практичная. Ещё значит «стеллаж»
+die Lampe (die Lampen) = лампа ; Die Lampe kostet 10 Euro. // Лампа стоит 10 евро.
+der Stuhl (die Stühle) = стул ; Der Stuhl ist bequem. // Стул удобный.
+der Sessel (die Sessel) = кресло ; Der Sessel ist neu. // Кресло новое.
+der Tisch (die Tische) = стол ; Der Tisch ist modern. // Стол современный.
+@ Какой?
+teuer (teurer, am teuersten) = дорогой ; Das Ticket ist teuer. // Билет дорогой.
+praktisch (praktischer, am praktischsten) = практичный ; Der Schrank ist sehr praktisch. // Шкаф очень практичный.
+neu (neuer, am neuesten) = новый ; Die Wohnung ist neu. // Квартира новая.
+modern (moderner, am modernsten) = современный ; Die Lampe ist modern. // Лампа современная.
+bequem (bequemer, am bequemsten) = удобный ; Der Sessel ist sehr bequem. // Кресло очень удобное.
+günstig (günstiger, am günstigsten) = выгодный ; Das Angebot ist günstig. // Предложение выгодное. Ещё значит «недорогой»
+schön (schöner, am schönsten) = красивый ; Bischkek ist schön. // Бишкек красивый.
+klein (kleiner, am kleinsten) = маленький ; Die Stadt ist klein. // Город маленький.
+@ Глаголы
+kosten (kostet, kostete, hat gekostet) = стоить ; Was kostet die Lampe? // Сколько стоит лампа?
+bleiben (bleibt, blieb, ist geblieben) = оставаться ; Ich bleibe in Bischkek. // Я остаюсь в Бишкеке.
+@ Другие существительные
+der Euro (die Euros) = евро ; Der Stuhl kostet 40 Euro. // Стул стоит 40 евро. После числа всегда Euro, без -s
+die Stadt (die Städte) = город ; Ich wohne in der Stadt Bischkek. // Я живу в городе Бишкек.
+die Lust (sg) = желание ; Ich habe keine Lust. // У меня нет желания.
+der Käse (sg) = сыр ; Ich esse gern Käse. // Я люблю сыр.
+@ Маленькие слова
+kein = не (отрицание) ; Ich habe kein Geld. // У меня нет денег. Стоит перед существительным: keine Zeit
+nur = только ; Ich lerne nur Deutsch. // Я учу только немецкий.
+sehr = очень ; Ich spiele sehr gut. // Я очень хорошо играю.
+da = там ; Da steht ein Stuhl. // Там стоит стул. Ещё значит «здесь»: Ich bin da!
+aber = но ; Der Sessel ist schön, aber teuer. // Кресло красивое, но дорогое.
+später = позже ; Wir gehen später nach Hause. // Мы пойдём домой позже.
+wann = когда ; Wann kommst du? // Когда ты придёшь?
+schade = жаль ; Das ist schade. // Очень жаль.
+früh (früher, am frühesten) = рано ; Ich komme immer früh. // Я всегда рано прихожу.
