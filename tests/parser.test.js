@@ -103,6 +103,11 @@ test('проверка слова', () => {
   assert.deepEqual(checkTerm('', a), { ok: false, note: '' });
   assert.equal(checkTerm('gross', c('groß = большой')).ok, true);
   assert.match(checkTerm('gross', c('groß = большой')).note, /ß/);
+  const cafe = c('das Café (die Cafés) = кафе');
+  assert.deepEqual(checkTerm('das Café', cafe), { ok: true, note: '' });
+  assert.equal(checkTerm('das Cafe', cafe).ok, true);
+  assert.match(checkTerm('das cafe', cafe).note, /через é: das Café/);
+  assert.match(checkTerm('der Cafe', cafe).note, /артикль das/);
   assert.equal(checkTerm("wie geht's", c("Wie geht's? = как дела?")).ok, true);
   assert.equal(checkTerm('guten Tag', c('hallo, guten Tag = привет')).ok, true);
   assert.equal(checkTerm('die Angestellte', c('der/die Angestellte = служащий')).ok, true);
@@ -121,6 +126,8 @@ test('проверка форм', () => {
   assert.equal(checkForm('Äpfel', pl).ok, true);
   assert.equal(checkForm('die äpfel', pl).ok, true);
   assert.equal(checkForm('Apfel', pl).ok, false);
+  assert.match(checkForm('Cafes', form('das Café (die Cafés) = кафе')).note, /через é/);
+  assert.equal(checkForm('Cafes', form('das Café (die Cafés) = кафе')).ok, true);
   const go = 'gehen (geht, ging, ist gegangen) = идти';
   assert.equal(checkForm('er geht', form(go, 0)).ok, true);
   assert.equal(checkForm('ist gegangen', form(go, 2)).ok, true);

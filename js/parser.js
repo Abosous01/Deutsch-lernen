@@ -186,7 +186,12 @@ export function parse(code) {
 
 export const norm = s => s.normalize('NFC').toLowerCase()
   .replace(/[’`´]/g, "'").replace(/[.,!?…:;]/g, ' ').replace(/\s+/g, ' ').trim();
-const ss = s => s.replace(/ß/g, 'ss');
+const ss = s => s.replace(/ß/g, 'ss').replace(/é/g, 'e');
+// «Strasse» и «Cafe» засчитываем, но напоминаем, как правильно
+const spelling = (typed, right) => {
+  const lost = [...'ßé'].find(c => right.includes(c) && !typed.includes(c));
+  return lost ? `Правильно пишется через ${lost}: ${right}` : '';
+};
 
 export function distance(a, b) {
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -208,7 +213,8 @@ export function checkTerm(input, card, others = []) {
   const typed = clean(input), a = norm(typed), want = norm(card.term);
   if (!a) return { ok: false, note: '' };
   const good = () => {
-    if (/ß/.test(want) && !/ß/.test(a)) return { ok: true, note: 'Правильно пишется через ß: ' + card.term };
+    const note = spelling(a, card.term);
+    if (note) return { ok: true, note };
     const big = card.word.split(' ').pop(), mine = typed.split(' ').pop();
     if (card.type === 'noun' && mine[0] !== big[0] && mine[0].toUpperCase() === big[0])
       return { ok: true, note: 'Не забывай про большую букву: ' + card.word };
@@ -250,10 +256,7 @@ export function checkForm(input, form) {
   const a = strip(input);
   if (!a) return { ok: false, note: '' };
   const wants = variants(form).map(strip).filter(Boolean);
-  if (wants.includes(a)) {
-    const lost = /ß/.test(form.value) && !/ß/.test(input);
-    return { ok: true, note: lost ? 'Правильно пишется через ß: ' + form.value : '' };
-  }
+  if (wants.includes(a)) return { ok: true, note: spelling(norm(input), form.value) };
   if (wants.some(w => w.endsWith(' ' + a))) return { ok: false, note: 'Почти! Полностью: ' + form.value };
   if (AUX.test(form.value) && wants.some(w => w.replace(/^\S+ /, '') === a.replace(/^(?:hat|ist) /, '')))
     return { ok: false, note: 'Причастие верное, но нужно: ' + form.value };
