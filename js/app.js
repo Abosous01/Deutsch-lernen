@@ -34,7 +34,8 @@ function render() {
   if (!el) return;
   root.replaceChildren(el);
   document.documentElement.classList.toggle('fixed', el.classList.contains('screen'));
-  scrollTo(0, scrolls[place] || 0);
+  // пока ждёт обновление, главная открывается сверху: там плашка с кнопкой
+  scrollTo(0, !page && news ? 0 : scrolls[place] || 0);
   if (session) session.start();
   else el.querySelector('h1')?.focus({ preventScroll: true });
 }
@@ -539,15 +540,23 @@ function settings() {
 // ---------- обновления ----------
 
 // При каждом изменении приложения увеличить здесь, в version.json и в sw.js
-const VERSION = 4;
+const VERSION = 5;
 let news = null; // { list, added, changed, app } или null, если всё свежее
 let checking = null;
 
+// Свежий файл с сервера. Запрос, который айфон отправил сразу после паузы, может зависнуть, такой обрываем
+async function get(file) {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 6000);
+  try {
+    const r = await fetch(file, { cache: 'no-store', signal: stop.signal });
+    if (!r.ok) throw new Error(file);
+    return await r.text();
+  } finally { clearTimeout(timer); }
+}
 // words/index.json перечисляет файлы папки words, от старых к новым
 async function look() {
-  const get = async f => { const r = await fetch(f, { cache: 'no-store' }); if (!r.ok) throw new Error(f); return r; };
-  const [names, remote] = await Promise.all(['words/index.json', 'version.json'].map(async f => (await get(f)).json()));
-  const list = (await Promise.all(names.map(async n => ({ id: 'shared-' + n, code: (await (await get('words/' + n + '.txt')).text()).trim() }))))
+  const [names, remote] = (await Promise.all(['words/index.json', 'version.json'].map(get))).map(text => JSON.parse(text));
+  const list = (await Promise.all(names.map(async n => ({ id: 'shared-' + n, code: (await get(`words/${n}.txt`)).trim() }))))
     .filter(s => parse(s.code).sets.length);
   const { first, added, changed } = S.sharedNews(list);
   const app = remote.version > VERSION ? String(remote.news || '') || 'исправления' : null;
@@ -558,6 +567,16 @@ async function look() {
 }
 // true: проверили, false: нет связи
 const check = () => (checking ??= look().then(() => true, () => false).finally(() => { checking = null; }));
+// Проверка с повторами: первая попытка после паузы часто срывается. Новый вызов отменяет прежние повторы
+let turn = 0, asked = 0;
+async function watch(wait = 1000) {
+  const my = ++turn;
+  asked = Date.now();
+  for (const pause of [wait, 2000, 5000, 15000]) {
+    await new Promise(r => setTimeout(r, pause));
+    if (my !== turn || document.hidden || await check()) return;
+  }
+}
 const atHome = () => /^(#\/?)?$/.test(location.hash) && !document.querySelector('dialog[open]');
 
 function newsLines({ added, changed, app }) {
@@ -591,7 +610,7 @@ async function update() {
   news = app ? { list, added: [], changed: [], app } : null;
   if (!app) { render(); return toast('Слова обновлены'); }
   try {
-    await freshWorker();
+    await Promise.race([freshWorker(), new Promise((_, no) => setTimeout(no, 20000, new Error('timeout')))]);
     sessionStorage.setItem('updated', '1');
     location.reload();
   } catch { render(); toast('Не получилось. Проверь интернет и попробуй ещё раз'); }
@@ -606,7 +625,6 @@ async function freshWorker() {
   await new Promise((ok, no) => {
     const see = () => { if (w.state === 'activated') ok(); else if (w.state === 'redundant') no(new Error('sw')); };
     w.addEventListener('statechange', see);
-    setTimeout(no, 20000, new Error('timeout'));
     see();
   });
 }
@@ -645,11 +663,26 @@ fitScreen();
 S.onSaveFail(() => toast('Не удалось сохранить: в телефоне закончилось место для сайтов'));
 S.applyShared(BUILTIN, { last: true });
 window.setTheme(S.db.settings.theme);
+// До версии 4 лекционы лежали в «Наших словах»: один раз открываем их новый раздел
+if (!S.db.settings.lektion) {
+  S.db.settings.lektion = true;
+  if (S.db.settings.section === 'shared' && S.allSets().some(s => s.kind === 'lektion')) S.db.settings.section = 'lektion';
+  S.save();
+}
 render();
 if (sessionStorage.getItem('updated')) { sessionStorage.removeItem('updated'); toast('Приложение обновлено'); }
-check();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-setInterval(() => { if (!document.hidden) check(); }, 10 * 60 * 1000);
+
+// Обновления ищем при запуске, при возвращении в приложение, когда появилась связь, и каждые две минуты.
+// О возвращении айфон сообщает не всегда, тогда его выдаёт скачок времени
+watch(0);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) watch(); });
+addEventListener('online', () => watch());
+let seen = Date.now();
+setInterval(() => {
+  const now = Date.now(), slept = now - seen > 10000;
+  seen = now;
+  if (slept || now - asked > 2 * 60 * 1000) watch();
+}, 3000);
 
 navigator.storage?.persist?.().catch(() => {});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
