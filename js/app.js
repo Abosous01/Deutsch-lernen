@@ -75,7 +75,7 @@ function home() {
 }
 
 // Разделы главной. Пустой раздел не показываем
-const SECTIONS = [['basic', 'Встроенные'], ['shared', 'Наши слова'], ['own', 'Мои']];
+const SECTIONS = [['basic', 'Встроенные'], ['shared', 'Наши слова'], ['lektion', 'Лекционы'], ['own', 'Мои']];
 const openSection = kind => { S.db.settings.section = kind; S.save(); };
 function groups(sets) {
   const have = SECTIONS.filter(([k]) => sets.some(s => s.kind === k));
@@ -539,7 +539,7 @@ function settings() {
 // ---------- обновления ----------
 
 // При каждом изменении приложения увеличить здесь, в version.json и в sw.js
-const VERSION = 3;
+const VERSION = 4;
 let news = null; // { list, added, changed, app } или null, если всё свежее
 let checking = null;
 
@@ -567,15 +567,19 @@ function newsLines({ added, changed, app }) {
     changed.length > 0 && h('p', {}, 'Исправлены слова: ' + names(changed)),
     app && h('p', {}, 'Новая версия: ' + app));
 }
+// Добавляет общие группы и открывает раздел, где лежит самая новая
+function take(list) {
+  const { added } = S.applyShared(list);
+  if (added.length) openSection(S.getSet(added.at(-1)).kind);
+  return added;
+}
 function updateNote() {
   if (!news) return null;
   // самый первый запуск: общие слова появляются сразу, без кнопки
   if (news.first && news.added.length) {
-    const { added, list, app } = news;
-    S.applyShared(list);
-    openSection('shared');
+    const { list, app } = news, added = take(list);
     news = app ? { list, added: [], changed: [], app } : null;
-    toast(added.length === 1 ? `Новая группа: ${S.getSet(added[0].id).title}` : `Новых групп: ${added.length}`);
+    toast(added.length === 1 ? `Новая группа: ${S.getSet(added[0]).title}` : `Новых групп: ${added.length}`);
     if (!news) return null;
   }
   return h('aside', { class: 'update', 'aria-label': 'Обновление' }, h('h2', {}, 'Есть обновление'), newsLines(news),
@@ -583,7 +587,7 @@ function updateNote() {
 }
 async function update() {
   const { list, app } = news;
-  if (S.applyShared(list).added.length) openSection('shared');
+  take(list);
   news = app ? { list, added: [], changed: [], app } : null;
   if (!app) { render(); return toast('Слова обновлены'); }
   try {

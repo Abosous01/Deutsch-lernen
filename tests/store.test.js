@@ -150,6 +150,7 @@ test('раздел группы и первый запуск общих слов
   assert.equal(own.kind, 'own');
   assert.equal(S.kindOf({ id: 'x', code: S.SAMPLE }), 'basic');
   assert.equal(S.kindOf({ id: 'shared-day-01', code: '# x' }), 'shared');
+  assert.equal(S.kindOf({ id: 'shared-lektion-1-2', code: '# x' }), 'lektion');
   const { sets, removed } = S.db;
   S.db.sets = [{ id: 'basic-day', code: '# x', base: '# x' }]; S.db.removed = ['basic-home'];
   assert.equal(S.sharedNews([]).first, true, 'встроенные темы не мешают первому запуску');

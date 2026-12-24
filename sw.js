@@ -1,6 +1,6 @@
 // Работа без интернета: сначала сеть (чтобы обновления приходили сразу), при неудаче сохранённая копия
 // Число в конце совпадает с версией в version.json: новая версия скачивает все файлы заново
-const CACHE = 'deutsch-lernen-3';
+const CACHE = 'deutsch-lernen-4';
 const FILES = [
   './', 'css/app.css', 'js/theme.js', 'js/app.js', 'js/store.js', 'js/parser.js', 'js/builtin.js', 'js/study.js', 'js/ui.js', 'js/speech.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',

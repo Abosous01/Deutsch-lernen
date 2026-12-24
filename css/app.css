@@ -103,7 +103,8 @@ h1:focus-visible { outline: none; }
 
 .groups { margin-top: 30px; }
 .groups .seg { margin: 0 -2px; }
-.groups .seg button { flex: 1 1 0; min-height: 42px; padding: 0 8px; font-size: 16px; }
+/* четыре раздела помещаются и на самом узком айфоне */
+.groups .seg button { min-width: 0; min-height: 42px; padding: 0 2px; font-size: clamp(13px, 4vw, 16px); }
 .groups ul { display: grid; gap: 10px; margin-top: 12px; }
 .group { width: 100%; text-align: left; display: grid; gap: 5px; padding: 16px 18px 17px; border-radius: 22px; background: var(--soft); transition: transform .12s; }
 .group-title { font-size: 20px; font-weight: 750; line-height: 1.2; overflow-wrap: anywhere; }

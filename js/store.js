@@ -66,8 +66,9 @@ if (fresh) save(); // чтобы группа с примером не полу�
 
 // ---------- группы ----------
 
-// Откуда группа: встроенная тема, общая (папка words) или добавленная на этом телефоне
-export const kindOf = s => (s.id.startsWith('basic-') || s.code === SAMPLE ? 'basic' : s.id.startsWith('shared-') ? 'shared' : 'own');
+// Раздел группы: встроенная тема, общая из папки words (файлы lektion-… отдельно) или добавленная на этом телефоне
+export const kindOf = s => (s.id.startsWith('basic-') || s.code === SAMPLE ? 'basic'
+  : s.id.startsWith('shared-lektion-') ? 'lektion' : s.id.startsWith('shared-') ? 'shared' : 'own');
 
 const cache = new Map();
 export function view(set) {

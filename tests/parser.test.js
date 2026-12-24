@@ -144,6 +144,7 @@ test('общие группы разбираются без замечаний',
     assert.deepEqual(r.issues, [], n);
     assert.equal(r.sets.length, 1, n);
     assert.ok(r.sets[0].title && r.sets[0].cards.length, n);
+    assert.equal(n.startsWith('lektion-'), /^Лекцион/.test(r.sets[0].title), n + ': по имени lektion-… группа попадает в раздел «Лекционы»');
   }
 });
 
