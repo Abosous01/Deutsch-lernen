@@ -1,0 +1,36 @@
+# Лекцион 8
+@ Глаголы
+einschalten (schaltet ein, schaltete ein, hat eingeschaltet) = включать ; Ich schalte den Computer ein. // Я включаю компьютер.
+öffnen (öffnet, öffnete, hat geöffnet) = открывать ; Öffnen Sie bitte das Fenster! // Откройте, пожалуйста, окно!
+beantworten (beantwortet, beantwortete, hat beantwortet) = отвечать ; Ich beantworte die E-Mail. // Я отвечаю на письмо. Всегда с тем, на что отвечают
+telefonieren (telefoniert, telefonierte, hat telefoniert) = говорить по телефону ; Sie telefoniert mit einem Kunden. // Она говорит по телефону с клиентом.
+essen (isst, aß, hat gegessen) = есть, кушать ; Was isst du gern? // Что ты любишь есть?
+erzählen (erzählt, erzählte, hat erzählt) = рассказывать ; Oma erzählt eine Geschichte. // Бабушка рассказывает историю.
+fragen (fragt, fragte, hat gefragt) = спрашивать ; Darf ich dich etwas fragen? // Можно тебя кое о чём спросить?
+@ Существительные
+der Computer (die Computer) = компьютер ; Der Computer ist neu. // Компьютер новый.
+die Stunde (die Stunden) = час, урок ; Der Film dauert zwei Stunden. // Фильм идёт два часа. Который час: Uhr
+die Mailbox (die Mailboxen) = почтовый ящик ; Meine Mailbox ist voll. // Мой почтовый ящик полон. Электронный. На телефоне это голосовая почта
+der Kindergarten (die Kindergärten) = детский сад ; Das Kind geht in den Kindergarten. // Ребёнок ходит в детский сад.
+das Ding (die Dinge) = вещь, предмет ; Was ist das für ein Ding? // Что это за вещь?
+der Kunde (die Kunden) = клиент ; Der Kunde hat eine Frage. // У клиента есть вопрос.
+die Abteilung (die Abteilungen) = отдел ; In welcher Abteilung arbeitest du? // В каком отделе ты работаешь?
+die Geschichte (die Geschichten) = история, рассказ ; Die Geschichte ist interessant. // История интересная.
+die Arbeit (die Arbeiten) = работа ; Die Arbeit macht mir Spaß. // Работа мне нравится.
+@ Какой?
+erste = первая ; Das ist meine erste Woche hier. // Это моя первая неделя здесь.
+wichtigste = самая важная ; Das ist die wichtigste Frage. // Это самый важный вопрос. От wichtig: важный
+andere = другие ; Andere Kunden warten auch. // Другие клиенты тоже ждут.
+ruhig (ruhiger, am ruhigsten) = спокойный, тихий ; Die Straße ist ruhig. // Улица тихая.
+lustig (lustiger, am lustigsten) = весёлый, смешной ; Der Film ist lustig. // Фильм смешной.
+@ Когда и сколько
+erst = сперва, только, лишь ; Ich komme erst um neun. // Я приду только в девять.
+einmal = один раз ; Ich war einmal in Berlin. // Я один раз был в Берлине. Женщина скажет «была»
+halb = половина ; Es ist halb acht. // Сейчас половина восьмого.
+mittags = в полдень, днём ; Mittags esse ich im Büro. // Днём я ем в офисе.
+immer = всегда, постоянно ; Er ist immer pünktlich. // Он всегда пунктуален.
+manchmal = иногда ; Manchmal arbeite ich zu Hause. // Иногда я работаю дома.
+ein paar = пара, несколько ; Ich habe ein paar Fragen. // У меня есть несколько вопросов. С большой буквы, ein Paar: пара из двух
+@ Маленькие слова
+mit = с, вместе с ; Ich komme mit meiner Schwester. // Я приду с сестрой. Всегда с Dativ
+weil = потому что ; Ich lerne, weil ich in Deutschland arbeiten möchte. // Я учусь, потому что хочу работать в Германии. Глагол уходит в конец

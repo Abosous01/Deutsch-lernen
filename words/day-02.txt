@@ -1,0 +1,14 @@
+# День 2: встречи и планы
+@ Встречи и будни
+die Verabredung (die Verabredungen) = встреча, договорённость ; Ich habe heute eine Verabredung. // У меня сегодня встреча. Обычно с друзьями
+der Termin (die Termine) = запись, назначенная встреча ; Ich habe einen Termin beim Arzt. // У меня запись к врачу.
+der Feierabend (die Feierabende) = конец рабочего дня ; Wann hast du Feierabend? // Когда ты заканчиваешь работу?
+der Alltag (sg) = будни, повседневная жизнь ; Mein Alltag ist ruhig. // Мои будни спокойные.
+der Verein (die Vereine) = клуб, секция ; Er spielt Fußball im Verein. // Он играет в футбол в клубе.
+@ Глаголы
+vorhaben (er hat vor, hatte vor, hat vorgehabt) = планировать, собираться ; Was hast du heute vor? // Что ты собираешься делать сегодня?
+verschieben (verschiebt, verschob, hat verschoben) = переносить (встречу) ; Können wir den Termin verschieben? // Мы можем перенести встречу?
+absagen (sagt ab, sagte ab, hat abgesagt) = отменять ; Ich muss den Termin absagen. // Мне нужно отменить встречу.
+sich verspäten (verspätet sich, verspätete sich, hat sich verspätet) = опаздывать ; Der Zug verspätet sich. // Поезд опаздывает.
+@ Когда
+rechtzeitig = вовремя ; Sie kommt immer rechtzeitig. // Она всегда приходит вовремя.
